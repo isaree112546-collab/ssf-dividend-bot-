@@ -1,0 +1,7 @@
+.env
+discovered/
+__pycache__/
+*.pyc
+log.txt
+server.log
+.DS_Store

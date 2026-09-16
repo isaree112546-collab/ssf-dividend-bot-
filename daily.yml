@@ -1,0 +1,56 @@
+name: Daily SET SSF Dividend Check
+
+on:
+  schedule:
+    # เวลาที่ตั้งเป็น UTC เสมอ ประเทศไทยเร็วกว่า UTC 7 ชั่วโมง
+    # 01:00 UTC = 08:00 เมืองไทย, 12:00 UTC = 19:00 เมืองไทย
+    - cron: "0 1 * * *"
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}   # ปุ่มกดรันเองได้ทันทีจากหน้า GitHub (ไว้เทสต์)
+
+permissions:
+  contents: write   # อนุญาตให้ workflow commit ไฟล์ output กลับเข้า repo ได้
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install headless Chromium for Playwright
+        run: playwright install --with-deps chromium
+
+      - name: Run scraper (ดึงข่าว + กรอง SSF + ปันผล)
+        env:
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: 587
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: python set_ca_dividend_scraper.py
+
+      - name: Send daily summary email
+        env:
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: 587
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: python send_email_alert.py
+
+      - name: Commit updated data back to repo (สำหรับ dashboard)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add output/
+          git diff --staged --quiet || git commit -m "Auto-update dividend data $(date -u +%Y-%m-%d)"
+          git push

@@ -1,0 +1,5 @@
+symbol,company_name,announce_date,xd_date,dividend_type,dividend_amount_baht,subject,source_url
+PTT,บมจ. ปตท.,2026-09-08,2026-09-11,เงินปันผลปกติ,0.75,แจ้งจ่ายเงินปันผลระหว่างกาล,https://www.set.or.th
+KBANK,บมจ. ธนาคารกสิกรไทย,2026-09-08,2026-09-30,เงินปันผลพิเศษ,2.50,แจ้งจ่ายเงินปันผลพิเศษ,https://www.set.or.th
+CPALL,บมจ. ซีพี ออลล์,2026-09-08,2026-09-09,เงินปันผลปกติ,0.35,แจ้งจ่ายเงินปันผล,https://www.set.or.th
+ADVANC,บมจ. แอดวานซ์ อินโฟร์ เซอร์วิส,2026-09-08,,หุ้นปันผล,,แจ้งจ่ายหุ้นปันผล,https://www.set.or.th
