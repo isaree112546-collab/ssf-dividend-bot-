@@ -1,440 +1,402 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XD Watch — SSF Dividend Alerts</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#0E1520;
-    --panel:#151E2B;
-    --panel-2:#1B2635;
-    --line:#28364A;
-    --text:#E7ECF2;
-    --muted:#7E8CA0;
-    --gold:#CBA135;
-    --gold-soft:#4A3E1F;
-    --danger:#E4572E;
-    --danger-soft:#3A2018;
-    --ok:#3FA679;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--ink);
-    color:var(--text);
-    font-family:'Sarabun', sans-serif;
-    min-height:100vh;
-    line-height:1.5;
-  }
-  .num, .hero-num{ font-family:'Space Grotesk', sans-serif; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSF Dividend Alert Sheet</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --grid-border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #1d6f42; /* Excel green tone */
+      --accent-hover: #155732;
+      --row-hover: #f0fdf4;
+      --header-bg: #f8fafc;
+    }
 
-  header{
-    padding:40px 32px 28px;
-    border-bottom:1px solid var(--line);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    flex-wrap:wrap;
-    gap:20px;
-  }
-  .brand{
-    font-size:13px;
-    letter-spacing:.04em;
-    color:var(--gold);
-    margin:0 0 8px;
-  }
-  h1{
-    margin:0;
-    font-weight:600;
-    font-size:clamp(28px, 4vw, 40px);
-    letter-spacing:-0.01em;
-  }
-  .sub{
-    color:var(--muted);
-    font-size:15px;
-    margin-top:6px;
-    max-width:520px;
-  }
+    * { box-sizing: border-box; }
 
-  .upload-zone{
-    border:1px dashed var(--line);
-    background:var(--panel);
-    border-radius:10px;
-    padding:14px 20px;
-    display:flex;
-    align-items:center;
-    gap:14px;
-    cursor:pointer;
-    transition:border-color .15s ease, background .15s ease;
-    min-width:280px;
-  }
-  .upload-zone:hover, .upload-zone.dragover{
-    border-color:var(--gold);
-    background:var(--panel-2);
-  }
-  .upload-zone input{display:none;}
-  .upload-icon{
-    width:34px;height:34px;border-radius:8px;
-    background:var(--gold-soft);
-    display:flex;align-items:center;justify-content:center;
-    flex-shrink:0;
-    color:var(--gold);
-    font-size:16px;
-  }
-  .upload-text b{display:block;font-size:14px;color:var(--text);}
-  .upload-text span{font-size:12.5px;color:var(--muted);}
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
 
-  main{ padding:32px; max-width:1200px; margin:0 auto; }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
 
-  .stats-row{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
-    gap:14px;
-    margin-bottom:32px;
-  }
-  .stat{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:18px 20px;
-  }
-  .stat .hero-num{
-    font-size:30px;
-    font-weight:600;
-  }
-  .stat .label{
-    font-size:12.5px;
-    color:var(--muted);
-    margin-top:4px;
-  }
-  .stat.urgent .hero-num{ color:var(--danger); }
-  .stat.ok .hero-num{ color:var(--ok); }
-  .stat.gold .hero-num{ color:var(--gold); }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
 
-  .section-title{
-    font-size:14px;
-    color:var(--muted);
-    margin:0 0 14px;
-    padding-top:8px;
-  }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
 
-  .empty{
-    border:1px solid var(--line);
-    background:var(--panel);
-    border-radius:12px;
-    padding:60px 30px;
-    text-align:center;
-    color:var(--muted);
-  }
-  .empty b{ color:var(--text); display:block; font-size:17px; margin-bottom:8px;}
+    .sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-  .cards{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
-    gap:14px;
-    margin-bottom:36px;
-  }
-  .card{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:20px;
-    position:relative;
-    overflow:hidden;
-  }
-  .card.urgent{ border-color:rgba(228,87,46,.5); background:linear-gradient(180deg, rgba(228,87,46,.08), var(--panel) 60%); }
-  .card-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    margin-bottom:14px;
-  }
-  .symbol{
-    font-size:20px;
-    font-weight:700;
-    letter-spacing:.01em;
-  }
-  .company{
-    font-size:12.5px;
-    color:var(--muted);
-    margin-top:2px;
-  }
-  .badge{
-    font-size:11.5px;
-    padding:4px 9px;
-    border-radius:100px;
-    border:1px solid var(--line);
-    color:var(--muted);
-    white-space:nowrap;
-  }
-  .badge.special{ color:var(--gold); border-color:rgba(203,161,53,.4); }
-  .badge.stock{ color:#8FB8E0; border-color:rgba(143,184,224,.35); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .xd-row{
-    display:flex;
-    align-items:baseline;
-    gap:10px;
-    margin:12px 0 6px;
-  }
-  .xd-days{
-    font-size:32px;
-    font-weight:600;
-  }
-  .card.urgent .xd-days{ color:var(--danger); }
-  .xd-label{ font-size:12.5px; color:var(--muted); }
+    button, .btn-label {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .meta-line{
-    display:flex;
-    justify-content:space-between;
-    font-size:13px;
-    color:var(--muted);
-    padding-top:10px;
-    margin-top:10px;
-    border-top:1px solid var(--line);
-  }
-  .meta-line b{ color:var(--text); font-weight:600; }
+    button:hover, .btn-label:hover {
+      background: #f1f5f9;
+    }
 
-  .amount{
-    font-size:15px;
-    font-weight:600;
-    color:var(--gold);
-  }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
 
-  a.src{
-    display:inline-block;
-    margin-top:12px;
-    font-size:12.5px;
-    color:var(--muted);
-    text-decoration:none;
-    border-bottom:1px solid var(--line);
-  }
-  a.src:hover{ color:var(--text); border-color:var(--muted); }
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
 
-  footer{
-    padding:24px 32px 40px;
-    color:var(--muted);
-    font-size:12.5px;
-    max-width:1200px;
-    margin:0 auto;
-  }
-  footer code{
-    background:var(--panel-2);
-    padding:1px 6px;
-    border-radius:4px;
-    color:var(--gold);
-  }
-</style>
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar input[type="search"],
+    .toolbar select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .toolbar input[type="search"] {
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .dropzone {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fafbfc;
+      margin-bottom: 12px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #f0fdf4;
+      color: var(--accent);
+    }
+
+    .sheet-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 70vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--header-bg);
+      border-bottom: 2px solid var(--border);
+      border-right: 1px solid var(--grid-border);
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    thead th:hover {
+      background: #eef2f6;
+    }
+
+    tbody td {
+      border-bottom: 1px solid var(--grid-border);
+      border-right: 1px solid var(--grid-border);
+      padding: 7px 10px;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    .row-num {
+      color: var(--muted);
+      text-align: center;
+      background: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      width: 48px;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .symbol-cell {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .badge-soon {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .subject-cell {
+      max-width: 360px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    a.source-link {
+      color: #0369a1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a.source-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>SSF Dividend Alert — Excel View</h1>
+        <p class="sub" id="statusText">กำลังโหลดข้อมูล...</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="reloadBtn">รีเฟรชข้อมูล</button>
+        <label class="btn-label" for="csvInput">เลือกไฟล์ CSV / Excel (.csv)</label>
+        <input type="file" id="csvInput" accept=".csv,text/csv" hidden />
+        <button type="button" class="primary" id="exportBtn">ดาวน์โหลด CSV สำหรับ Excel</button>
+      </div>
+    </div>
 
-<header>
-  <div>
-    <p class="brand">XD WATCH</p>
-    <h1>Corporate action ที่มี Single Stock Futures</h1>
-    <p class="sub">ลากไฟล์ CSV จาก set_ca_dividend_scraper.py มาวางเพื่อดูรายการปันผลที่ต้องจับตา เรียงตามวันที่ใกล้ขึ้น XD ที่สุดก่อน</p>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">รายการที่แสดง</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">เงินปันผลรวม (บาท)</div>
+        <div class="stat-value" id="statSumDiv">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ขึ้น XD ภายใน 7 วัน</div>
+        <div class="stat-value" id="statSoonXd">0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="ค้นหาทุกคอลัมน์ เช่น ชื่อหุ้น, ชื่อบริษัท, วัน XD, ประเภทปันผล, หัวข้อข่าว..."
+      />
+      <select id="typeFilter">
+        <option value="">ทุกประเภทปันผล</option>
+      </select>
+      <select id="xdFilter">
+        <option value="all">วัน XD ทั้งหมด</option>
+        <option value="upcoming">ยังไม่ถึงวัน XD</option>
+        <option value="within7">ขึ้น XD ภายใน 7 วัน</option>
+      </select>
+      <button type="button" id="resetFilterBtn">ล้างตัวกรอง</button>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      ลากไฟล์ <code>.csv</code> (ที่ Export จาก Excel หรือจากสคริปต์) มาวางที่นี่เพื่อเปิดดูในตารางได้ทันที
+    </div>
+
+    <div class="sheet-wrap">
+      <table>
+        <thead>
+          <tr id="tableHeadRow"></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td class="empty" colspan="10">ยังไม่มีข้อมูล</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <label class="upload-zone" id="dropZone">
-    <input type="file" id="fileInput" accept=".csv">
-    <span class="upload-icon">↑</span>
-    <span class="upload-text">
-      <b id="uploadTitle">อัปโหลด CSV รายวัน</b>
-      <span id="uploadSub">คลิกหรือลากไฟล์มาวาง</span>
-    </span>
-  </label>
-</header>
 
-<div id="statusBar" style="display:none;padding:10px 32px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel);">
-  <span id="statusText"></span>
-  <button id="refreshBtn" style="margin-left:12px;background:none;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer;">รีเฟรชตอนนี้</button>
-</div>
+  <script>
+    const PREFERRED_COLUMNS = [
+      "symbol",
+      "company_name",
+      "announce_date",
+      "xd_date",
+      "days_until_xd",
+      "dividend_type",
+      "dividend_amount_baht",
+      "subject",
+      "source_url"
+    ];
 
-<main>
-  <div class="stats-row" id="statsRow" style="display:none;"></div>
-  <p class="section-title" id="sectionTitle" style="display:none;">รายการที่เข้าเงื่อนไข</p>
-  <div class="cards" id="cards"></div>
-  <div class="empty" id="emptyState">
-    <b>ยังไม่มีข้อมูล</b>
-    ยังไม่ได้อัปโหลดไฟล์ CSV — รัน <code>python set_ca_dividend_scraper.py</code> บนเครื่องของคุณก่อน แล้วลากไฟล์ผลลัพธ์ (output/*.csv) มาวางที่ช่องด้านบน
-  </div>
-</main>
+    const COLUMN_LABELS = {
+      symbol: "Symbol",
+      company_name: "Company Name",
+      announce_date: "Announce Date",
+      xd_date: "XD Date",
+      days_until_xd: "Days to XD",
+      dividend_type: "Dividend Type",
+      dividend_amount_baht: "Dividend (THB)",
+      subject: "Subject",
+      source_url: "Source URL"
+    };
 
-<footer>
-  ข้อมูลทั้งหมดประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่มีการส่งไฟล์ CSV ออกไปที่ใดทั้งสิ้น &middot;
-  คอลัมน์ที่ต้องมีในไฟล์: <code>symbol, company_name, announce_date, xd_date, dividend_type, dividend_amount_baht, subject, source_url</code>
-</footer>
+    let rawRows = [];
+    let allColumns = [];
+    let sortState = { key: "xd_date", asc: true };
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script>
-  const fileInput = document.getElementById('fileInput');
-  const dropZone = document.getElementById('dropZone');
-  const cardsEl = document.getElementById('cards');
-  const emptyEl = document.getElementById('emptyState');
-  const statsRow = document.getElementById('statsRow');
-  const sectionTitle = document.getElementById('sectionTitle');
+    const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const xdFilter = document.getElementById("xdFilter");
+    const tableHeadRow = document.getElementById("tableHeadRow");
+    const tableBody = document.getElementById("tableBody");
+    const dropzone = document.getElementById("dropzone");
 
-  ['dragenter','dragover'].forEach(evt=>{
-    dropZone.addEventListener(evt, e=>{ e.preventDefault(); dropZone.classList.add('dragover'); });
-  });
-  ['dragleave','drop'].forEach(evt=>{
-    dropZone.addEventListener(evt, e=>{ e.preventDefault(); dropZone.classList.remove('dragover'); });
-  });
-  dropZone.addEventListener('drop', e=>{
-    const file = e.dataTransfer.files[0];
-    if(file) handleFile(file);
-  });
-  fileInput.addEventListener('change', e=>{
-    const file = e.target.files[0];
-    if(file) handleFile(file);
-  });
-
-  function parseThaiOrIsoDate(str){
-    if(!str) return null;
-    str = str.trim();
-    // ISO: 2026-09-08
-    let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-    if(m) return new Date(+m[1], +m[2]-1, +m[3]);
-    // DD/MM/YYYY or DD-MM-YYYY (Thai style, buddhist or gregorian)
-    m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-    if(m){
-      let d = +m[1], mo = +m[2], y = +m[3];
-      if(y < 100) y += 2000;
-      if(y > 2400) y -= 543; // พ.ศ. -> ค.ศ.
-      return new Date(y, mo-1, d);
+    function calcDaysUntil(dateStr) {
+      if (!dateStr) return null;
+      const clean = String(dateStr).trim();
+      const d = new Date(clean + (clean.length === 10 ? "T00:00:00" : ""));
+      if (Number.isNaN(d.getTime())) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
-    return null;
-  }
 
-  function daysUntil(date){
-    if(!date) return null;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const target = new Date(date);
-    target.setHours(0,0,0,0);
-    return Math.round((target - today) / 86400000);
-  }
-
-  function badgeClass(type){
-    if(!type) return '';
-    if(type.includes('พิเศษ')) return 'special';
-    if(type.includes('หุ้นปันผล')) return 'stock';
-    return '';
-  }
-
-  function render(rows){
-    cardsEl.innerHTML = '';
-    if(!rows.length){
-      emptyEl.style.display = 'block';
-      statsRow.style.display = 'none';
-      sectionTitle.style.display = 'none';
-      return;
+    function parseAmount(val) {
+      if (val === null || val === undefined || val === "") return null;
+      const num = parseFloat(String(val).replace(/,/g, "").trim());
+      return Number.isNaN(num) ? null : num;
     }
-    emptyEl.style.display = 'none';
-    statsRow.style.display = 'grid';
-    sectionTitle.style.display = 'block';
 
-    const withDays = rows.map(r=>{
-      const xd = parseThaiOrIsoDate(r.xd_date);
-      return {...r, _xdDate: xd, _days: daysUntil(xd)};
-    });
-
-    withDays.sort((a,b)=>{
-      if(a._days === null) return 1;
-      if(b._days === null) return -1;
-      return a._days - b._days;
-    });
-
-    const urgentCount = withDays.filter(r => r._days !== null && r._days >= 0 && r._days <= 3).length;
-    const specialCount = withDays.filter(r => (r.dividend_type||'').includes('พิเศษ')).length;
-
-    statsRow.innerHTML = `
-      <div class="stat gold"><div class="hero-num num">${withDays.length}</div><div class="label">รายการทั้งหมด</div></div>
-      <div class="stat urgent"><div class="hero-num num">${urgentCount}</div><div class="label">ขึ้น XD ภายใน 3 วัน</div></div>
-      <div class="stat ok"><div class="hero-num num">${specialCount}</div><div class="label">ปันผลพิเศษ</div></div>
-    `;
-
-    withDays.forEach(r=>{
-      const urgent = r._days !== null && r._days >= 0 && r._days <= 3;
-      const daysLabel = r._days === null ? '—'
-        : r._days < 0 ? `ผ่านมาแล้ว ${Math.abs(r._days)} วัน`
-        : r._days === 0 ? 'วันนี้'
-        : `อีก ${r._days} วัน`;
-
-      const card = document.createElement('div');
-      card.className = 'card' + (urgent ? ' urgent' : '');
-      card.innerHTML = `
-        <div class="card-top">
-          <div>
-            <div class="symbol">${r.symbol || '-'}</div>
-            <div class="company">${r.company_name || ''}</div>
-          </div>
-          <div class="badge ${badgeClass(r.dividend_type)}">${r.dividend_type || 'ไม่ทราบประเภท'}</div>
-        </div>
-        <div class="xd-row">
-          <div class="xd-days num">${r._days === null ? '—' : Math.abs(r._days)}</div>
-          <div class="xd-label">${daysLabel}${r.xd_date ? ' &middot; XD ' + r.xd_date : ''}</div>
-        </div>
-        <div class="meta-line">
-          <span>ประกาศ ${r.announce_date || '-'}</span>
-          <span class="amount">${r.dividend_amount_baht ? r.dividend_amount_baht + ' บาท/หุ้น' : 'ไม่พบจำนวน'}</span>
-        </div>
-        ${r.source_url ? `<a class="src" href="${r.source_url}" target="_blank" rel="noopener">อ่านข่าวต้นฉบับ →</a>` : ''}
-      `;
-      cardsEl.appendChild(card);
-    });
-  }
-
-  function handleFile(file){
-    Papa.parse(file, {
-      header:true,
-      skipEmptyLines:true,
-      encoding:'UTF-8',
-      complete: (results)=>{
-        const rows = results.data.filter(r => r.symbol && r.symbol.trim());
-        render(rows);
-        setStatus(`โหลดจากไฟล์ที่อัปโหลดเอง: ${file.name}`);
-      },
-      error: (err)=>{
-        alert('อ่านไฟล์ไม่สำเร็จ: ' + err.message);
-      }
-    });
-  }
-
-  // --- Auto-load จาก output/latest.csv (ต้องเปิดผ่าน local server ไม่ใช่ file://) ---
-  const statusBar = document.getElementById('statusBar');
-  const statusText = document.getElementById('statusText');
-  const refreshBtn = document.getElementById('refreshBtn');
-  const uploadTitle = document.getElementById('uploadTitle');
-  const uploadSub = document.getElementById('uploadSub');
-
-  function setStatus(text){
-    statusBar.style.display = 'block';
-    statusText.textContent = text;
-  }
-
-  async function tryAutoLoad(){
-    try{
-      const res = await fetch('output/latest.csv', {cache:'no-store'});
-      if(!res.ok) throw new Error('ไม่พบไฟล์ output/latest.csv');
-      const text = await res.text();
-      const parsed = Papa.parse(text, {header:true, skipEmptyLines:true});
-      const rows = parsed.data.filter(r => r.symbol && r.symbol.trim());
-      render(rows);
-      const now = new Date().toLocaleTimeString('th-TH');
-      setStatus(`โหลดอัตโนมัติจาก output/latest.csv สำเร็จ &middot; อัปเดตล่าสุด ${now}`);
-      uploadTitle.textContent = 'อัปโหลด CSV แทน';
-      uploadSub.textContent = 'ถ้าต้องการดูไฟล์อื่น';
-    }catch(err){
-      setStatus('โหลดอัตโนมัติไม่สำเร็จ (' + err.message + ') — เปิดผ่าน local server หรือลากไฟล์ CSV ด้านบนแทนได้');
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-  }
 
-  refreshBtn.addEventListener('click', tryAutoLoad);
-  window.addEventListener('load', tryAutoLoad);
-  // รีเฟรชอัตโนมัติทุก 5 นาที เผื่อเปิดหน้าทิ้งไว้ระหว่างวัน
-  setInterval(tryAutoLoad, 5 * 60 * 1000);
-</script>
-</body>
-</html>
+    function normalizeRows(rows) {
+      const cleaned = rows
+        .filter((r) => r && Object.values(r).some((v) => String(v ?? "").trim() !== ""))
+        .map((r) => {
+          const row = { ...r };
+          if (row.days_until_xd === undefined || row.days_until_xd === "") {
+            const days = calcDaysUntil(row.xd_date);
+            row.days_until_xd = days === null ? "" : days;
+          }
+          return row;
+        });
+
+      const detected = new Set(PREFERRED_COLUMNS);
+      cleaned.forEach((r) => {
+        Object.keys(r).forEach((k) => {
+          if (k) detected.add(
